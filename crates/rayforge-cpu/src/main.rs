@@ -1,4 +1,4 @@
-use rayforge_core::{
+use rayforge_cpu_core::{
     app_error::AppError,
     camera::CameraBuilder,
     color::RGB,
@@ -8,10 +8,13 @@ use rayforge_core::{
 };
 use std::process;
 
-fn main() {
-    if let Err(e) = run() {
-        eprintln!("{e}");
-        process::exit(1);
+fn main() -> ! {
+    match run() {
+        Ok(_) => process::exit(0),
+        Err(e) => {
+            eprintln!("{e}");
+            process::exit(1);
+        }
     }
 }
 
@@ -44,5 +47,6 @@ fn run() -> Result<(), AppError> {
                 Metal::new(RGB::new(0.8, 0.6, 0.2), 0.0),
             )),
     )?;
+
     Ok(())
 }

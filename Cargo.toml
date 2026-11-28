@@ -8,7 +8,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-rayforge_core  = { path = "crates/rayforge_core" }
+rayforge-cpu-core  = { path = "crates/rayforge-cpu-core" }
 rander = { path = "crates/rander" }
 
 [profile.release]

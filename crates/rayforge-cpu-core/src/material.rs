@@ -11,11 +11,17 @@ pub mod lambertian;
 pub mod metal;
 
 pub trait Scatterable {
-    fn scatter(&self, ray_in: &Ray, hit_record: &HitRecord, rng: &mut Rng)
-    -> Option<ScatterRecord>;
+    fn scatter<'a>(
+        &self,
+        ray_in: &Ray,
+        hit_record: &HitRecord,
+        rng: &mut Rng,
+        scatter_record: &'a mut ScatterRecord,
+    ) -> Option<&'a mut ScatterRecord>;
 }
 
 /// What a material returns when a ray scatters off it.
+#[derive(Default)]
 pub struct ScatterRecord {
     pub attenuation: RGB,
     pub scattered: Ray,
@@ -31,16 +37,17 @@ pub enum Material {
 impl Scatterable for Material {
     /// `Some(rec)` if the ray scatters, `None` if absorbed.
     #[inline]
-    fn scatter(
+    fn scatter<'a>(
         &self,
         ray_in: &Ray,
         hit_record: &HitRecord,
         rng: &mut Rng,
-    ) -> Option<ScatterRecord> {
+        scatter_record: &'a mut ScatterRecord,
+    ) -> Option<&'a mut ScatterRecord> {
         match self {
-            Self::Lambertian(m) => m.scatter(ray_in, hit_record, rng),
-            Self::Metal(m) => m.scatter(ray_in, hit_record, rng),
-            Self::Dielectric(m) => m.scatter(ray_in, hit_record, rng),
+            Self::Lambertian(m) => m.scatter(ray_in, hit_record, rng, scatter_record),
+            Self::Metal(m) => m.scatter(ray_in, hit_record, rng, scatter_record),
+            Self::Dielectric(m) => m.scatter(ray_in, hit_record, rng, scatter_record),
         }
     }
 }

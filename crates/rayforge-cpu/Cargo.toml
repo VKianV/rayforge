@@ -1,10 +1,11 @@
 [package]
-name = "rayforge_core"
+name = "rayforge-cpu"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
+rayforge-cpu-core.workspace = true
 rander.workspace = true
 
 [lints]

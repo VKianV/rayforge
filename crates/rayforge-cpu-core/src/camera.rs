@@ -2,7 +2,7 @@ use crate::{
     app_error::AppError,
     color::{RGB, ray_color, write_color},
     config::Config,
-    geometries::hittable_list::HittableList,
+    geometries::{HitRecord, hittable_list::HittableList},
     ray::Ray,
     vec3::{Point3, Vec3},
 };
@@ -339,23 +339,20 @@ impl Camera {
             for _ in 0..self.num_threads {
                 let tx = tx.clone();
                 let next_row = &next_row;
-
                 let mut rng = master_rng.split();
 
                 s.spawn(move || {
+                    let hit_record = &mut HitRecord::default();
+                    let samples = self.samples_per_pixel as f32;
+
                     loop {
                         let start_row = next_row.fetch_add(CHUNK_ROWS, Ordering::Relaxed);
-
                         if start_row >= self.image_height_pixels {
                             break;
                         }
-
                         let end_row = (start_row + CHUNK_ROWS).min(self.image_height_pixels);
                         let rows = end_row - start_row;
-
                         let mut chunk = Vec::with_capacity(rows * self.image_width_pixels * 3);
-
-                        let scale = 1.0 / self.samples_per_pixel as f32;
 
                         for h in start_row..end_row {
                             let mut pixel_center =
@@ -370,10 +367,11 @@ impl Camera {
                                         world,
                                         self.max_depth,
                                         &mut rng,
+                                        hit_record,
                                     );
                                 }
 
-                                write_color(&mut chunk, &(scale * pixel_color))
+                                write_color(&mut chunk, pixel_color, samples)
                                     .expect("couldn't write color");
 
                                 pixel_center += self.pixel_delta_width;
