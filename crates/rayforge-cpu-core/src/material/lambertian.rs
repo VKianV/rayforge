@@ -20,21 +20,22 @@ impl Lambertian {
 }
 
 impl Scatterable for Lambertian {
-    fn scatter(
+    fn scatter<'a>(
         &self,
         _ray_in: &Ray,
         hit_record: &HitRecord,
         rng: &mut Rng,
-    ) -> Option<ScatterRecord> {
-        let mut dir = hit_record.normal + Vec3::random_unit_vector(rng);
+        scatter_record: &'a mut ScatterRecord,
+    ) -> Option<&'a mut ScatterRecord> {
+        let mut scatter_direction = hit_record.normal + Vec3::random_unit_vector(rng);
 
-        if dir.near_zero() {
-            dir = hit_record.normal;
+        if scatter_direction.near_zero() {
+            scatter_direction = hit_record.normal;
         }
 
-        Some(ScatterRecord {
-            attenuation: self.albedo,
-            scattered: Ray::new(hit_record.point, dir),
-        })
+        scatter_record.attenuation = self.albedo;
+        scatter_record.scattered = Ray::new(hit_record.point, scatter_direction);
+
+        Some(scatter_record)
     }
 }

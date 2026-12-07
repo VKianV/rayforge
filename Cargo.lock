@@ -7,15 +7,15 @@ name = "rander"
 version = "0.1.13"
 
 [[package]]
-name = "rayforge"
+name = "rayforge-cpu"
 version = "0.1.13"
 dependencies = [
  "rander",
- "rayforge_core",
+ "rayforge-cpu-core",
 ]
 
 [[package]]
-name = "rayforge_core"
+name = "rayforge-cpu-core"
 version = "0.1.13"
 dependencies = [
  "rander",

@@ -96,8 +96,8 @@ impl Vec3 {
 
     #[must_use]
     pub fn near_zero(self) -> bool {
-        let s = 1e-8;
-        self.x().abs() < s && self.y().abs() < s && self.z().abs() < s
+        const EPS: f32 = 1e-8;
+        self.x().abs() < EPS && self.y().abs() < EPS && self.z().abs() < EPS
     }
 
     /// Reflect `self` about `n` (n must be unit length).

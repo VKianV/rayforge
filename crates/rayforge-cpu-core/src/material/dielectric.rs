@@ -25,32 +25,34 @@ impl Dielectric {
 }
 
 impl Scatterable for Dielectric {
-    fn scatter(
+    fn scatter<'a>(
         &self,
         ray_in: &Ray,
         hit_record: &HitRecord,
         rng: &mut Rng,
-    ) -> Option<ScatterRecord> {
-        let ri = if hit_record.front_face {
+        scatter_record: &'a mut ScatterRecord,
+    ) -> Option<&'a mut ScatterRecord> {
+        let refraction_index = if hit_record.front_face {
             1.0 / self.refraction_index
         } else {
             self.refraction_index
         };
 
-        let unit_dir = ray_in.direction().unit();
-        let cos_theta = (-unit_dir).dot(hit_record.normal).min(1.0);
+        let unit_diriction = ray_in.direction().unit();
+        let cos_theta = (-unit_diriction).dot(hit_record.normal).min(1.0);
         let sin_theta = (1.0 - cos_theta * cos_theta).sqrt();
 
-        let cannot_refract = ri * sin_theta > 1.0;
-        let direction = if cannot_refract || Self::reflectance(cos_theta, ri) > rng.next_f32() {
-            unit_dir.reflect(hit_record.normal)
-        } else {
-            unit_dir.refract(hit_record.normal, ri)
-        };
+        let cannot_refract = refraction_index * sin_theta > 1.0;
+        let direction =
+            if cannot_refract || Self::reflectance(cos_theta, refraction_index) > rng.next_f32() {
+                unit_diriction.reflect(hit_record.normal)
+            } else {
+                unit_diriction.refract(hit_record.normal, refraction_index)
+            };
 
-        Some(ScatterRecord {
-            attenuation: RGB::ONE,
-            scattered: Ray::new(hit_record.point, direction),
-        })
+        scatter_record.attenuation = RGB::ONE;
+        scatter_record.scattered = Ray::new(hit_record.point, direction);
+
+        Some(scatter_record)
     }
 }

@@ -24,22 +24,23 @@ impl Metal {
 }
 
 impl Scatterable for Metal {
-    fn scatter(
+    fn scatter<'a>(
         &self,
         ray_in: &Ray,
         hit_record: &HitRecord,
         rng: &mut Rng,
-    ) -> Option<ScatterRecord> {
-        let reflected = ray_in.direction().unit().reflect(hit_record.normal)
+        scatter_record: &'a mut ScatterRecord,
+    ) -> Option<&'a mut ScatterRecord> {
+        let reflected_direction = ray_in.direction().unit().reflect(hit_record.normal)
             + self.fuzz * Vec3::random_unit_vector(rng);
 
-        if reflected.dot(hit_record.normal) <= 0.0 {
+        if reflected_direction.dot(hit_record.normal) <= 0.0 {
             return None; // absorbed
         }
 
-        Some(ScatterRecord {
-            attenuation: self.albedo,
-            scattered: Ray::new(hit_record.point, reflected),
-        })
+        scatter_record.attenuation = self.albedo;
+        scatter_record.scattered = Ray::new(hit_record.point, reflected_direction);
+
+        Some(scatter_record)
     }
 }
