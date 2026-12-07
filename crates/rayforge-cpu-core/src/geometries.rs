@@ -1,5 +1,5 @@
 use crate::{
-    geometries::sphere::Sphere,
+    geometries::{sphere::Sphere, triangle::Triangle},
     interval::Interval,
     material::Material,
     ray::Ray,
@@ -8,6 +8,7 @@ use crate::{
 
 pub mod hittable_list;
 pub mod sphere;
+pub mod triangle;
 
 pub trait Hittable: Send + Sync {
     fn hit<'a>(
@@ -41,6 +42,7 @@ impl HitRecord {
 
 pub enum Geometries {
     Sphere(Sphere),
+    Triangle(Triangle), // ← add
 }
 
 impl Hittable for Geometries {
@@ -52,6 +54,7 @@ impl Hittable for Geometries {
     ) -> Option<&'a mut HitRecord> {
         match self {
             Self::Sphere(sphere) => sphere.hit(ray, ray_distance_interval, hit_record),
+            Self::Triangle(t) => t.hit(ray, ray_distance_interval, hit_record), // ← add
         }
     }
 }
@@ -59,5 +62,12 @@ impl Hittable for Geometries {
 impl From<Sphere> for Geometries {
     fn from(s: Sphere) -> Self {
         Self::Sphere(s)
+    }
+}
+
+impl From<Triangle> for Geometries {
+    // ← add
+    fn from(t: Triangle) -> Self {
+        Self::Triangle(t)
     }
 }
