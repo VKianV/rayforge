@@ -25,7 +25,6 @@ fn run() -> Result<(), AppError> {
     let front = Point3::new(0.0, -0.4, -0.6); // Pointing towards the camera
     
     CameraBuilder::from_config("config.env").build()?.render(
-      
         &HittableList::default()
             .add(Triangle::new(
                 top,
