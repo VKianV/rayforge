@@ -1,11 +1,12 @@
 use crate::{
-    geometries::{sphere::Sphere, triangle::Triangle},
+    geometries::{cylinder::Cylinder, sphere::Sphere, triangle::Triangle},
     interval::Interval,
     material::Material,
     ray::Ray,
     vec3::{Point3, Vec3},
 };
 
+pub mod cylinder;
 pub mod hittable_list;
 pub mod sphere;
 pub mod triangle;
@@ -42,7 +43,8 @@ impl HitRecord {
 
 pub enum Geometries {
     Sphere(Sphere),
-    Triangle(Triangle), // ← add
+    Triangle(Triangle),
+    Cylinder(Cylinder),
 }
 
 impl Hittable for Geometries {
@@ -54,7 +56,8 @@ impl Hittable for Geometries {
     ) -> Option<&'a mut HitRecord> {
         match self {
             Self::Sphere(sphere) => sphere.hit(ray, ray_distance_interval, hit_record),
-            Self::Triangle(t) => t.hit(ray, ray_distance_interval, hit_record), // ← add
+            Self::Triangle(t) => t.hit(ray, ray_distance_interval, hit_record),
+            Self::Cylinder(c) => c.hit(ray, ray_distance_interval, hit_record),
         }
     }
 }
@@ -69,5 +72,12 @@ impl From<Triangle> for Geometries {
     // ← add
     fn from(t: Triangle) -> Self {
         Self::Triangle(t)
+    }
+}
+
+impl From<Cylinder> for Geometries {
+    // ← add
+    fn from(c: Cylinder) -> Self {
+        Self::Cylinder(c)
     }
 }
